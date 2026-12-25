@@ -4,15 +4,15 @@
 const CONFIG = {
   // Roblox game IDs. Creator analytics and per-minute CCU also need the game's universe ID in
   // functions/analytics.js, functions/ccu.js and cron-worker.js (the first game is UNIVERSE_ID there).
-  games: ['75987095614345', '99106007678581'],
-  names: { '75987095614345': '+1 Firefighter Evolution', '99106007678581': 'Destroy a Brick!' },   // optional display names (Roblox returns the original title)
+  games: ['75987095614345', '99106007678581', '72300722158705'],
+  names: { '75987095614345': '+1 Firefighter Evolution', '99106007678581': 'Destroy a Brick!', '72300722158705': 'Build a City!' },   // optional display names (Roblox returns the original title)
   idType: 'place',             // 'place' (the ID from the game link) or 'universe'
   apiDomain: 'roproxy.com',    // fallback CORS proxy, used only when this site's own /rbx proxy (functions/rbx) fails
   refreshMs: 30000,
 
   // DevEx calculator (devex.html): revenue split per game ID, in percent.
   // Games not on Roblox yet use any other key and get their name from `names`.
-  payouts: { '75987095614345': { lotos: 5, lolcix: 45, partner: 50 }, '99106007678581': { lotos: 30, lolcix: 70 } },
+  payouts: { '75987095614345': { lotos: 5, lolcix: 45, partner: 50 }, '99106007678581': { lotos: 30, lolcix: 70 }, '72300722158705': { lotos: 30, lolcix: 70 } },
   robuxUsd: 0.004,             // USD paid per Robux
   usdPln: 3.9,                 // used only if the live NBP exchange rate can't be fetched
 

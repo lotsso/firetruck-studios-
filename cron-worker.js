@@ -7,7 +7,7 @@
                 ccu15 = highest value per 15 minutes (400 days), so peaks are never lost
    Other games: the same in ccu_<universeId> / ccu15_<universeId> (keep EXTRA in sync with functions/ccu.js) */
 const UNIVERSE_ID = '10529904359';   // main game: +1 Firefighter Evolution (or set a UNIVERSE_ID variable on the Worker)
-const EXTRA = ['10770839978'];       // other games: Destroy a Brick!
+const EXTRA = ['10770839978', '10776211713'];       // other games: Destroy a Brick!, Build a City!
 const DAY = 864e5, MIN = 6e4, Q = 15 * MIN;
 
 const universes = env => { const main = String(env.UNIVERSE_ID || UNIVERSE_ID); return [main, ...EXTRA.filter(u => u !== main)]; };
