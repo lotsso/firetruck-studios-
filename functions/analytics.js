@@ -1,9 +1,10 @@
 /* Cloudflare Pages Function – available at /analytics on your Pages site (?universe=<id>, default UNIVERSE_ID).
-   Needs (Pages → Settings → Variables and Secrets, for Production): ROBLOX_API_KEY (Secret), UNIVERSE_ID (Text).
+   Needs (Pages → Settings → Variables and Secrets, for Production): ROBLOX_API_KEY (Secret).
+   UNIVERSE_ID (Text) is optional and only overrides the main game below.
    Other games: list their universe ID in UNIVERSES below. If their API key is not ROBLOX_API_KEY,
    add it as the secret ROBLOX_API_KEY_<universeId> (e.g. ROBLOX_API_KEY_10770839978).
    Redeploy after adding or changing them. */
-const UNIVERSES = ['10770839978'];   // games besides UNIVERSE_ID: Destroy a Brick!
+const UNIVERSES = ['10770839978', '10776211713'];   // games besides UNIVERSE_ID: Destroy a Brick!, Build a City!
 const DAY = 864e5;
 const BASE = 'https://apis.roblox.com/analytics-query-api';
 const METRICS = ['DailyActiveUsers','MonthlyActiveUsers','AveragePlayTimeMinutesPerDAU','TotalPlayTimeHours',
@@ -37,12 +38,12 @@ async function queryMetric(key, universe, metric, startTime, endTime) {
 }
 
 async function analytics(request, env, ctx) {
-  const main = String(env.UNIVERSE_ID || '');
+  const main = String(env.UNIVERSE_ID || '10529904359');   // main game: +1 Firefighter Evolution
   const universe = new URL(request.url).searchParams.get('universe') || main;
   if (universe !== main && !UNIVERSES.includes(universe)) return json({ error: 'Unknown universe ' + universe }, 404);
   const key = env['ROBLOX_API_KEY_' + universe] || env.ROBLOX_API_KEY;
-  if (!key || !universe)
-    return json({ error: 'Missing ROBLOX_API_KEY (secret) or UNIVERSE_ID (variable) in Pages settings (Production) – redeploy after adding them' }, 500);
+  if (!key)
+    return json({ error: 'Missing ROBLOX_API_KEY (secret) in Pages settings (Production) – redeploy after adding it' }, 500);
   // Always fetch the full history once (16 queries) and cache it; the page filters periods itself.
   // This avoids Roblox's rate limit (30 queries/min) when switching periods.
   const cacheKey = new Request('https://cache.local/analytics-full?u=' + universe);

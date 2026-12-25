@@ -2,7 +2,7 @@
    Reads the CCU history recorded every minute by cron-worker.js.
    Needs (Pages → Settings → Bindings): the same D1 database as cron-worker.js, variable name DB. Redeploy after adding it.
    Main game: tables ccu / ccu15. Other games (UNIVERSES, keep in sync with cron-worker.js): ccu_<id> / ccu15_<id>. */
-const UNIVERSES = ['10770839978'];   // games besides UNIVERSE_ID: Destroy a Brick!
+const UNIVERSES = ['10770839978', '10776211713'];   // games besides UNIVERSE_ID: Destroy a Brick!, Build a City!
 const DAY = 864e5, Q = 15 * 6e4;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
