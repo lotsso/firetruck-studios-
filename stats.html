@@ -26,7 +26,7 @@ h1{font-weight:900;letter-spacing:-.04em;line-height:1;font-size:clamp(2rem,5.4v
 .v{font-weight:800;letter-spacing:-.03em;font-size:1.7rem;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
 .v.big{font-size:3.8rem;line-height:1}
 .s{color:var(--dim);font-size:.86rem}
-.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--live);margin-right:8px;vertical-align:middle;animation:pingg 2s infinite}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;position:relative;background:var(--live);margin-right:8px;vertical-align:middle}
 h2{font-weight:800;font-size:1.4rem;letter-spacing:-.02em;margin-bottom:14px}
 .layout{display:grid;grid-template-columns:2fr 1fr;gap:18px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
@@ -76,14 +76,15 @@ h2{font-weight:800;font-size:1.4rem;letter-spacing:-.02em;margin-bottom:14px}
 }
 @media (max-width:640px){main{padding-top:100px}.v.big{font-size:3rem}.head{gap:16px}.head img{width:80px;height:80px;border-radius:18px}.panel{padding:20px 18px}.kpis{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr}}
 </style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <nav class="nav" id="nav">
-  <a class="mark" href="index.html" aria-label="Pink Petal Studio, home"><img src="logo.svg" alt=""><b>Pink Petal Studio</b></a>
+  <a class="mark" href="./" aria-label="Pink Petal Studio, home"><img src="logo.svg" alt=""><b>Pink Petal Studio</b></a>
   <ul>
-    <li><a href="index.html#games" aria-current="page">Projects</a></li>
-    <li><a href="devex.html">DevEx</a></li>
-    <li><a href="index.html#achievements">Achievements</a></li>
+    <li><a href="./#games" aria-current="page">Projects</a></li>
+    <li><a href="devex">DevEx</a></li>
+    <li><a href="./#achievements">Achievements</a></li>
   </ul>
 </nav>
 <main>
@@ -151,6 +152,18 @@ function split(points, n, end){            // n=0 => whole range
   if(!n) return [points, []];
   return [points.filter(p=>p[0]>=end-n*DAY), points.filter(p=>p[0]<end-n*DAY && p[0]>=end-2*n*DAY)];
 }
+// at most ~900 points per line: lowest and highest of each slice, so it looks the same but draws many times faster
+function thin(a){
+  if(a.length<=900) return a;
+  const out=[a[0]], step=a.length/450;
+  for(let i=0;i<450;i++){
+    const part=a.slice(Math.floor(i*step),Math.floor((i+1)*step)); let lo=part[0], hi=part[0];
+    for(const p of part){ if(p[1]<lo[1]) lo=p; if(p[1]>hi[1]) hi=p; }
+    out.push(...(lo===hi?[lo]:lo[0]<hi[0]?[lo,hi]:[hi,lo]));
+  }
+  out.push(a[a.length-1]);
+  return out;
+}
 function drawChart(el, cur, prev, f, n){
   if(cur.length<2){ el.innerHTML='<p class="sub">Not enough data to draw a chart for this period.</p>'; delete el.dataset.view; return; }
   // animate only when the view changes, not on the 30s refresh (but keep animating if data lands mid-animation)
@@ -161,7 +174,7 @@ function drawChart(el, cur, prev, f, n){
   const pv=showPrev?prev.map(p=>[p[0]+n*DAY,p[1]]):[];
   const max=Math.max(1e-9,...cur.map(p=>p[1]),...pv.map(p=>p[1]))*1.15;
   const x=t=>L+(t-t0)/(t1-t0||1)*(W-L-R), y=v=>T+(1-v/max)*(H-T-B);
-  const line=a=>a.map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
+  const line=a=>thin(a).map(p=>`${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ');
   const grid=[0,.25,.5,.75,1].map(k=>{const v=max*k;return `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#22405a" stroke-dasharray="2 4"/><text x="${L-6}" y="${y(v)+4}" fill="#a9bfd0" font-size="13" text-anchor="end">${f==='pct'?v.toFixed(0)+'%':fv('int',v).replace(/\s?(R\$|h|min)$/,'')}</text>`}).join('');
   const lab=t=> (t1-t0<=2*DAY) ? new Date(t).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}) : new Date(t).toLocaleDateString('en-US',{day:'numeric',month:'short'});
   const mx=cur.reduce((a,p)=>p[1]>a[1]?p:a), last=cur[cur.length-1];

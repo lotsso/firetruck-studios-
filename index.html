@@ -15,6 +15,7 @@
 <script>
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const c = document.documentElement.classList; c.add('motion');
+  if(document.referrer.startsWith(location.origin + '/')) c.add('arrive');
   try{ if(!sessionStorage.getItem('booted') && !location.hash){ sessionStorage.setItem('booted','1'); c.add('booting'); } }catch(e){}   // the start-up animation plays once per visit
 }
 </script>
@@ -34,21 +35,20 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 
 /* HOME SCREEN */
 .home{position:relative;isolation:isolate;overflow:hidden;min-height:max(100svh,660px);display:flex}
-.home::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(90% 80% at 78% 20%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%);transition:background .8s}
-.bg{position:absolute;z-index:-2;inset:-30px -30px 24% 0;transition:translate .5s ease-out;
-  -webkit-mask:linear-gradient(90deg,transparent 26%,#000 58%),linear-gradient(0deg,transparent 0,#000 38%);-webkit-mask-repeat:no-repeat;-webkit-mask-composite:source-in;
-  mask:linear-gradient(90deg,transparent 26%,#000 58%) no-repeat intersect,linear-gradient(0deg,transparent 0,#000 38%) no-repeat}
-.layer{position:absolute;inset:0}
+.home::before{content:"";position:absolute;inset:0;z-index:-3;background:radial-gradient(90% 80% at 78% 20%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%)}
+.bg{position:absolute;z-index:-2;inset:-30px -30px 24% 0;will-change:translate}
+.bg::after{content:"";position:absolute;inset:0 0 -1px;z-index:1;background:linear-gradient(90deg,var(--bg) 26%,transparent 58%),linear-gradient(0deg,var(--bg) 3%,transparent 38%)}   /* fades the edges; a mask would be recomputed every frame */
+.glow{display:none}
+.layer{position:absolute;inset:0 0 6px;overflow:hidden}
 .layer img{position:absolute;left:22%;top:0;width:78%;height:100%}
 .layer img{object-fit:cover}
-.motion .layer img{animation:drift 16s ease-out both}
+.motion .layer img{animation:drift 15s ease-out 1s both}
 @keyframes drift{from{transform:scale(1.18) translateX(2%)}to{transform:scale(1.02)}}
 .home::after{content:"";position:absolute;left:0;right:0;top:0;height:130px;z-index:-1;background:linear-gradient(#06131fcc,transparent)}
 #fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.ring{position:absolute;width:200px;height:200px;margin:-100px;border:3px solid var(--acc);border-radius:50%;z-index:-1;pointer-events:none}
 .stage{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(26px,5vh,54px);padding:110px 0 34px}
 .detail{padding:0 max(4.4vw,20px);max-width:900px}
-.detail h2{font-weight:900;font-size:clamp(2.9rem,7.2vw,6.2rem);line-height:.98;letter-spacing:-.04em;perspective:700px;text-wrap:balance;filter:drop-shadow(0 2px 16px #06131fa0)}
+.detail h2{font-weight:900;font-size:clamp(2.9rem,7.2vw,6.2rem);line-height:.98;letter-spacing:-.04em;perspective:700px;text-wrap:balance}
 .w{display:inline-block;white-space:nowrap}
 .ch{display:inline-block}
 .motion .ch{animation:flip .7s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--i)*24ms);transform-origin:50% 100%}
@@ -63,23 +63,25 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 .tiles{display:flex;align-items:flex-end;gap:18px;padding:14px max(4.4vw,20px) 12px;overflow-x:auto;scrollbar-width:none;height:calc(var(--on) + 92px)}
 .tiles::-webkit-scrollbar{display:none}
 .tiles,.shut{--off:clamp(118px,19vh,170px);--on:clamp(156px,27vh,240px)}
-.tile{all:unset;box-sizing:border-box;cursor:pointer;flex:none;position:relative;width:var(--off);transition:width .55s var(--spring),transform .4s var(--spring)}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;flex:none;position:relative;width:var(--off);transition:transform .4s var(--spring)}
 .motion .tile{animation:rise .8s var(--spring) backwards;animation-delay:calc(var(--n)*.1s + .15s)}
 .booting .tile{animation-delay:calc(var(--n)*.12s + 1.8s)}
+.arrive .tile,.arrive .ch,.arrive .detail .in{animation:none}   /* coming back from another page: no intro, the icon flies back instead */
 @keyframes rise{from{opacity:0;transform:translateY(120px) scale(.7)}}
 .pic{position:relative;display:block;aspect-ratio:1;border-radius:20px;background:var(--panel2);isolation:isolate}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:20px}
 .pic img[hidden]{display:none}
-.tile:not(.on) .pic img{filter:brightness(.72)}
+.tile:not(.on) .pic img{opacity:.72}
 .tile:not(.on):hover{transform:translateY(-8px)}
-.tile:not(.on):hover .pic img{filter:none}
+.tile:not(.on):hover .pic img{opacity:1}
 .tile:active{transform:scale(.95)}
 .tile:focus-visible .pic{outline:3px solid #fff;outline-offset:8px}
 .tile.on{width:var(--on)}
-.tile.on .pic::before{content:"";position:absolute;inset:-6px;z-index:-1;border-radius:26px;background:conic-gradient(from var(--a),#fff,var(--c),#fff,var(--c),#fff)}
-.motion .tile.on .pic::before{animation:orbit 3.2s linear infinite}
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes orbit{to{--a:360deg}}
+.halo{display:none;position:absolute;inset:-6px;z-index:-1;border-radius:26px;overflow:hidden}
+.tile.on .halo{display:block}
+.halo::before{content:"";position:absolute;inset:-25%;background:conic-gradient(#fff,var(--c),#fff,var(--c),#fff)}
+.motion .halo::before{animation:turn 3.2s linear infinite}
+.away .time,.away .halo::before,.away .mystery,.away .layer img,.studio.away svg{animation-play-state:paused!important}   /* out of view */
 .tile.on .pic img{view-transition-name:game-icon;box-shadow:0 0 0 3px var(--bg)}
 .pic:has(.mystery)::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:20px;background:var(--panel2)}
 .mystery{position:absolute;inset:22%;width:56%;fill:var(--c);transform-origin:center}
@@ -135,7 +137,7 @@ footer{padding:0 0 30px;overflow:hidden}
 @media (max-width:1140px){.hint{display:none}}
 @media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.studio{grid-template-columns:1fr 1fr}.studio p:first-of-type{grid-column:1/-1}}
 @media (max-width:640px){
-  .bg{inset:0 0 38% 0;-webkit-mask:linear-gradient(0deg,transparent 0,#000 55%);mask:linear-gradient(0deg,transparent 0,#000 55%)}
+  .home::before{background:radial-gradient(90% 60% at 78% 20%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 70%)}.bg::after{background:linear-gradient(0deg,var(--bg) 3%,transparent 55%)}
   .layer img{left:0;width:100%;object-position:72% 50%}.layer .mystery{left:14%;top:14%;width:72%}
   .home::after{height:64%;background:linear-gradient(#06131fcc,#06131f8c 30%,#06131f80 70%,transparent)}
   .acts .btn{padding:14px 24px;font-size:1rem}.meta{gap:2px 18px;font-size:1rem}
@@ -144,6 +146,7 @@ footer{padding:0 0 30px;overflow:hidden}
   .mile{grid-template-columns:64px 1fr;padding:14px}.mile img{width:64px;height:64px}.mile>b{display:none}
 }
 </style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div class="boot" id="boot" aria-hidden="true"><svg viewBox="0 0 64 64"><g class="spin">
@@ -157,7 +160,7 @@ footer{padding:0 0 30px;overflow:hidden}
   <a class="mark" href="#games" aria-label="Pink Petal Studio"><img src="logo.svg" alt=""><h1>Pink Petal Studio</h1></a>
   <ul>
     <li><a href="#games" aria-current="page">Projects</a></li>
-    <li><a href="devex.html">DevEx</a></li>
+    <li><a href="devex">DevEx</a></li>
     <li><a href="#achievements">Achievements</a></li>
   </ul>
 </nav>
@@ -171,7 +174,7 @@ footer{padding:0 0 30px;overflow:hidden}
       <h2 id="name">Our games</h2>
       <p class="text in" id="text" style="--d:0"></p>
       <div class="meta in" id="meta" style="--d:1"></div>
-      <div class="acts in" style="--d:2"><a class="btn" id="play" href="#">Play on Roblox</a><a class="btn ghost" id="stat" href="stats.html">Statistics</a></div>
+      <div class="acts in" style="--d:2"><a class="btn" id="play" href="#">Play on Roblox</a><a class="btn ghost" id="stat" href="stats">Statistics</a></div>
     </div>
     <div class="tiles" id="tiles" role="group" aria-label="Choose a game"></div>
     <p class="hint" id="hint"><kbd>←</kbd><kbd>→</kbd>to browse</p>
@@ -196,7 +199,7 @@ footer{padding:0 0 30px;overflow:hidden}
     <label for="rbx">Robux earned</label>
     <input id="rbx" inputmode="numeric" autocomplete="off" value="100,000">
     <output id="usd" for="rbx"></output>
-    <a class="btn" href="devex.html">Split it by game</a>
+    <a class="btn" href="devex">Split it by game</a>
   </div>
 </section>
 

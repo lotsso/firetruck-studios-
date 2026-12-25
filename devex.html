@@ -57,14 +57,15 @@ label{display:block;margin-bottom:10px}
 
 @media (max-width:640px){main{padding-top:110px}.calc{padding:24px 20px}}
 </style>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <nav class="nav" id="nav">
-  <a class="mark" href="index.html" aria-label="Pink Petal Studio, home"><img src="logo.svg" alt=""><b>Pink Petal Studio</b></a>
+  <a class="mark" href="./" aria-label="Pink Petal Studio, home"><img src="logo.svg" alt=""><b>Pink Petal Studio</b></a>
   <ul>
-    <li><a href="index.html#games">Projects</a></li>
-    <li><a href="devex.html" aria-current="page">DevEx</a></li>
-    <li><a href="index.html#achievements">Achievements</a></li>
+    <li><a href="./#games">Projects</a></li>
+    <li><a href="devex" aria-current="page">DevEx</a></li>
+    <li><a href="./#achievements">Achievements</a></li>
   </ul>
 </nav>
 
@@ -93,7 +94,7 @@ function renderPicker(){
     <span class="caps">Pick a game to see its revenue split and what each person cashes out</span></div>
     <div class="gl">${[...new Set([...CONFIG.games, ...Object.keys(CONFIG.payouts || {})])].map(id => {
       const g = games.find(x => x.inputId === id), split = splitOf(id);
-      return `<a class="gcard" href="devex.html?id=${encodeURIComponent(id)}">
+      return `<a class="gcard" href="devex?id=${encodeURIComponent(id)}">
         <div class="img">${g?.icon ? `<img src="${esc(g.icon)}" alt="" loading="lazy">` : onRoblox(id) ? '' : '<div class="ph"><img src="logo-mono.svg" alt=""></div>'}</div>
         <div class="info"><h3>${esc(g?.name || nameOf(id))}</h3>
         <div class="meta">${split.length ? split.map(([who,p]) => `<span>${esc(who)} <b>${p}%</b></span>`).join('') : 'No split set yet'}</div></div>
@@ -102,7 +103,7 @@ function renderPicker(){
 
 function renderCalc(){
   const split = splitOf(gid), sum = split.reduce((a,[,p]) => a+p, 0);
-  app.innerHTML = `<a class="back caps" href="devex.html">← All games</a>
+  app.innerHTML = `<a class="back caps" href="devex">← All games</a>
     <div class="game"><img id="icon" alt=""${onRoblox(gid) ? '' : ' src="logo-mono.svg"'}><h1 class="wide shine" id="gname">${esc(nameOf(gid))}</h1></div>
     <p class="caps split-line">Revenue split: ${split.length ? split.map(([who,p]) => `${esc(who)} ${p}%`).join(', ') : 'none'}</p>
     ${!split.length ? `<p class="warn">No revenue split set for this game. Add it to CONFIG.payouts in shared.js.</p>` : `

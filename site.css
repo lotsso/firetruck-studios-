@@ -2,6 +2,7 @@
    Shared look of all pages: a game console's home screen.
    Deep navy, white, the pink of the logo; each game brings its own accent (--acc, set in home.js).
    Motion lives here, in fx.js (all pages) and home.js (home page).
+   Keep endless animations to transform and opacity: anything else is repainted every frame and makes the page stutter.
    ============================================================ */
 :root{
   --bg:#06131f; --panel:#0d2030; --panel2:#132a3d; --line:#22405a; --text:#fff; --mute:#a9bfd0; --dim:#7f98ab;
@@ -25,13 +26,13 @@ a{color:inherit;text-decoration:none}
 .title{font-weight:800;letter-spacing:-.03em;line-height:1.05;font-size:clamp(2rem,4.4vw,3.2rem)}
 .lead{color:var(--mute);font-size:1.06rem;max-width:46ch}
 .shine{background:linear-gradient(100deg,#fff 0 42%,#ff9cc6 48%,#fff 54% 100%);background-size:280% 100%;background-position:100% 0;
-  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s ease-in-out 1.5s infinite}
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out .8s}
 @keyframes shine{0%{background-position:100% 0}32%,100%{background-position:0 0}}
 
 /* nav */
 .nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;
   padding:26px max(4.4vw,18px);transition:background-color .3s,padding .3s}
-.nav.solid{background:rgba(6,19,31,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding-block:14px}
+.nav.solid{background:rgba(6,19,31,.96);padding-block:14px}
 .nav .mark{display:flex;align-items:center;gap:13px;font-weight:800;font-size:1.15rem;white-space:nowrap}
 .nav .mark h1{font:inherit}
 .nav .mark img{width:38px;height:38px;display:block;transition:transform .9s var(--spring)}
@@ -72,19 +73,20 @@ a{color:inherit;text-decoration:none}
 .gcard .meta b{color:#fff}
 .ph{position:absolute;inset:0;display:grid;place-items:center}
 .ph img{position:static!important;width:30%!important;height:auto!important;opacity:.25;transform:none!important}
-.live{width:9px;height:9px;border-radius:50%;background:var(--live);display:inline-block;margin-right:8px;animation:pingg 2s infinite}
-@keyframes pingg{0%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}70%,100%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+.live{position:relative;width:9px;height:9px;border-radius:50%;background:var(--live);display:inline-block;margin-right:8px}
+.live::after,.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--live);animation:pingg 2s infinite}
+@keyframes pingg{0%{opacity:.6}70%,100%{opacity:0;transform:scale(3.2)}}
 
 footer{text-align:center;padding:34px 4vw}
 
 /* page-to-page transition; the selected game's icon flies to the statistics page */
 @media (prefers-reduced-motion:no-preference){
   @view-transition{navigation:auto}
-  ::view-transition-old(root){animation:vt-out .3s ease both}
-  ::view-transition-new(root){animation:vt-in .5s var(--ease) both}
-  ::view-transition-group(game-icon){animation-duration:.6s;animation-timing-function:var(--ease)}
-  @keyframes vt-out{to{opacity:0;transform:scale(1.04)}}
-  @keyframes vt-in{from{opacity:0;transform:scale(.97)}}
+  ::view-transition-old(root){animation:vt-out .14s ease both}
+  ::view-transition-new(root){animation:vt-in .22s ease both}
+  ::view-transition-group(game-icon){animation-duration:.42s;animation-timing-function:var(--ease)}
+  @keyframes vt-out{to{opacity:0}}
+  @keyframes vt-in{from{opacity:0}}
   .nav{view-transition-name:nav}
 }
 
