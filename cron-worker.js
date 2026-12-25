@@ -7,7 +7,7 @@
                 ccu15 = highest value per 15 minutes (400 days), so peaks are never lost
    Other games: the same in ccu_<universeId> / ccu15_<universeId> (keep EXTRA in sync with functions/ccu.js) */
 const UNIVERSE_ID = '10529904359';   // main game: +1 Firefighter Evolution (or set a UNIVERSE_ID variable on the Worker)
-const EXTRA = ['10770839978', '10776211713'];       // other games: Destroy a Brick!, Build a City!
+const EXTRA = ['10770839978', '10776211713', '10725719830'];       // other games: Destroy a Brick!, Build a City!, the upcoming game
 const DAY = 864e5, MIN = 6e4, Q = 15 * MIN;
 
 const universes = env => { const main = String(env.UNIVERSE_ID || UNIVERSE_ID); return [main, ...EXTRA.filter(u => u !== main)]; };
@@ -17,6 +17,7 @@ async function sampleCcu(env, universe) {
   const [T, T15] = tables(env, universe);
   const g = (await (await fetch(`https://games.roblox.com/v1/games?universeIds=${universe}`)).json()).data?.[0];
   if (!g) throw new Error('No game found for universe ' + universe);
+  if (!g.id) return null;              // not public (yet): Roblox answers with an empty game, so don't record zeros
   // `playing` above is cached by Roblox for a minute or two; the public server list is live, so take the higher one
   let sum = 0, servers = 0, cursor = '';
   try {
@@ -41,7 +42,7 @@ async function sampleCcu(env, universe) {
 }
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.all(universes(env).map(u => sampleCcu(env, u)))); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.allSettled(universes(env).map(u => sampleCcu(env, u)))); },
   // Opening the Worker's URL shows the last 5 samples of each game, to check that it is recording
   async fetch(request, env) {
     if (!env.DB) return Response.json({ error: 'No D1 database bound as DB' }, { status: 500 });

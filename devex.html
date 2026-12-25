@@ -3,57 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#06131f">
 <title>DevEx calculator – Pink Petal Studio</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="alternate icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <style>
 main{padding:140px 6vw 110px;max-width:1180px;margin:auto}
 .head{text-align:center;margin-bottom:56px}
-.head h1{font-size:clamp(2rem,6vw,4.4rem)}
+.head h1{font-weight:900;font-size:clamp(2.6rem,7vw,5.6rem);letter-spacing:-.045em}
 .head .caps{margin-top:16px;display:block}
+
+@media (min-width:641px){.gl{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
 
 /* CALCULATOR */
 .back{display:inline-block;margin-bottom:34px;transition:color .2s}
 .back:hover{color:var(--text)}
 .game{display:flex;align-items:center;gap:22px;margin-bottom:12px}
-.game img{width:72px;height:72px;flex:none;background:var(--panel);object-fit:cover}
+.game img{width:110px;height:110px;border-radius:24px;flex:none;background:var(--panel);object-fit:cover}
 .game img:not([src]){visibility:hidden}
-.game h1{font-size:clamp(1.5rem,4.2vw,2.8rem);line-height:1.05}
+.game h1{font-weight:900;font-size:clamp(2rem,5.4vw,4rem);line-height:1.05}
 .split-line{margin:6px 0 40px}
 .calc{padding:30px 32px;margin-bottom:18px}
 label{display:block;margin-bottom:10px}
-.inp{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);transition:border-color .2s}
-.inp:focus-within{border-color:var(--text)}
-.inp input{flex:1;min-width:0;font:inherit;font-stretch:125%;font-weight:800;font-size:clamp(2rem,7vw,3.4rem);letter-spacing:-.01em;
+.inp{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:18px;padding:6px 22px;box-shadow:0 0 0 0 var(--accent);transition:box-shadow .25s}
+.inp:focus-within{box-shadow:0 0 0 3px var(--accent)}
+.inp input{flex:1;min-width:0;font:inherit;font-weight:900;font-size:clamp(2rem,7vw,3.6rem);letter-spacing:-.04em;
   font-variant-numeric:tabular-nums;color:var(--text);background:none;border:0;outline:0;padding:6px 0}
-.inp input::placeholder{color:#2e2e33}
-.inp span{font-weight:600;font-size:1.1rem;letter-spacing:.1em;color:var(--mute)}
-.total{margin-top:14px;color:var(--mute);font-size:.85rem;font-variant-numeric:tabular-nums}
+.inp input::placeholder{color:#7f98ab}
+.inp span{font-weight:800;font-size:1.3rem;color:var(--mute)}
+.total{margin-top:14px;color:var(--mute);font-size:1.05rem;font-variant-numeric:tabular-nums}
 .total b{color:var(--text);font-weight:600}
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
 .person{padding:24px 26px}
 .who{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.who b{font-stretch:118%;font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.04em}
-.who span{font-size:.7rem;font-weight:600;letter-spacing:.2em;color:var(--mute)}
-.bar{height:2px;background:var(--line);margin:14px 0 18px}
-.bar i{display:block;height:100%;background:var(--text);transition:width .5s var(--ease)}
-.rbx{font-stretch:118%;font-weight:800;font-size:1.8rem;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.pln{margin-top:4px;color:var(--mute);font-size:.82rem;font-variant-numeric:tabular-nums}
-.pln b{color:var(--text);font-weight:600;font-size:1rem}
-.note{color:var(--dim);font-size:.78rem;margin-top:22px}
-.warn{color:#d9a0a0}
+.who b{font-weight:800;font-size:1.3rem}
+.who span{font-weight:700;color:var(--mute)}
+.bar{height:12px;border-radius:12px;overflow:hidden;background:#ffffff1f;margin:14px 0 18px}
+.bar i{display:block;height:100%;border-radius:12px;background:var(--acc);animation:grow 1s var(--ease) .15s backwards;transform-origin:left}
+@keyframes grow{from{transform:scaleX(0)}}
+.gcard,.calc,.person{animation:in .7s var(--ease) backwards}
+.gcard:nth-child(2),.person:nth-child(2){animation-delay:.09s}.gcard:nth-child(3),.person:nth-child(3){animation-delay:.18s}.gcard:nth-child(n+4){animation-delay:.27s}
+@keyframes in{from{opacity:0;translate:0 50px;scale:.94}}
+.loaded .gcard{animation:none}
+.rbx{font-weight:900;font-size:2.3rem;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pln{margin-top:6px;color:var(--mute);font-size:1rem;font-variant-numeric:tabular-nums}
+.pln b{color:var(--text);font-weight:800;font-size:1.1rem}
+.note{color:var(--dim);font-size:.92rem;margin-top:22px}
+.warn{color:#ff9d9d}
 
 @media (max-width:640px){main{padding-top:110px}.calc{padding:24px 20px}}
 </style>
 </head>
 <body>
 <nav class="nav" id="nav">
-  <a class="mark" href="index.html"><img src="logo.svg" alt="Pink Petal Studio"></a>
+  <a class="mark" href="index.html" aria-label="Pink Petal Studio, home"><img src="logo.svg" alt=""><b>Pink Petal Studio</b></a>
   <ul>
     <li><a href="index.html#games">Projects</a></li>
     <li><a href="devex.html" aria-current="page">DevEx</a></li>
@@ -68,9 +75,10 @@ label{display:block;margin-bottom:10px}
 <script>
 const gid = new URLSearchParams(location.search).get('id');
 const app = document.getElementById('app');
-const nameOf = id => CONFIG.names?.[id] || 'Game '+id;
+const nameOf = id => CONFIG.names?.[id] || CONFIG.look?.[id]?.soon || 'Game '+id;
+if(CONFIG.look?.[gid]?.color) document.documentElement.style.setProperty('--acc', CONFIG.look[gid].color);
 const splitOf = id => Object.entries(CONFIG.payouts?.[id] || {});
-const onRoblox = id => CONFIG.games.includes(id);   // other games only have a split (not released yet)
+const onRoblox = id => CONFIG.games.includes(id) && !CONFIG.look?.[id]?.soon;   // other games only have a split (not released yet)
 const pln = new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 let games = [], usdPln = CONFIG.usdPln, rateDate = null, rateFailed = false;
 
@@ -82,7 +90,7 @@ function parseRobux(s){
 
 function renderPicker(){
   app.innerHTML = `<div class="head"><h1 class="wide shine">DevEx calculator</h1>
-    <span class="caps">Pick a game · see its revenue split and each person's cash out</span></div>
+    <span class="caps">Pick a game to see its revenue split and what each person cashes out</span></div>
     <div class="gl">${[...new Set([...CONFIG.games, ...Object.keys(CONFIG.payouts || {})])].map(id => {
       const g = games.find(x => x.inputId === id), split = splitOf(id);
       return `<a class="gcard" href="devex.html?id=${encodeURIComponent(id)}">
@@ -96,7 +104,7 @@ function renderCalc(){
   const split = splitOf(gid), sum = split.reduce((a,[,p]) => a+p, 0);
   app.innerHTML = `<a class="back caps" href="devex.html">← All games</a>
     <div class="game"><img id="icon" alt=""${onRoblox(gid) ? '' : ' src="logo-mono.svg"'}><h1 class="wide shine" id="gname">${esc(nameOf(gid))}</h1></div>
-    <p class="caps split-line">Revenue split · ${split.length ? split.map(([who,p]) => `${esc(who)} ${p}%`).join(' · ') : 'none'}</p>
+    <p class="caps split-line">Revenue split: ${split.length ? split.map(([who,p]) => `${esc(who)} ${p}%`).join(', ') : 'none'}</p>
     ${!split.length ? `<p class="warn">No revenue split set for this game. Add it to CONFIG.payouts in shared.js.</p>` : `
     <div class="panel calc">
       <label class="caps" for="rbx">Robux to cash out</label>
@@ -140,7 +148,7 @@ function showGame(){        // fill in the icon and Roblox name once they load
 }
 
 gid ? renderCalc() : renderPicker();
-fetchGames().then(g => { games = g; gid ? showGame() : renderPicker(); }).catch(e => console.warn('Could not fetch games:', e));
+fetchGames().then(g => { games = g; app.classList.add('loaded'); gid ? showGame() : renderPicker(); }).catch(e => console.warn('Could not fetch games:', e));
 getJSON('https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json').then(j => {
   const r = j.rates?.[0]; if(!r?.mid) return;
   usdPln = r.mid; rateDate = r.effectiveDate; update();

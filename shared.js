@@ -4,15 +4,23 @@
 const CONFIG = {
   // Roblox game IDs. Creator analytics and per-minute CCU also need the game's universe ID in
   // functions/analytics.js, functions/ccu.js and cron-worker.js (the first game is UNIVERSE_ID there).
-  games: ['75987095614345', '99106007678581', '72300722158705'],
-  names: { '75987095614345': '+1 Firefighter Evolution', '99106007678581': 'Destroy a Brick!', '72300722158705': 'Build a City!' },   // optional display names (Roblox returns the original title)
+  games: ['75987095614345', '99106007678581', '72300722158705', '138535732594208'],
+  names: { '75987095614345': '+1 Firefighter Evolution', '99106007678581': 'Destroy a Brick!', '72300722158705': 'Build a City!', '138535732594208': 'Chop Chop Boy' },   // optional display names (Roblox returns the original title)
+  // Home screen: line of text, accent colour, effect (embers, bricks, snow, petals) and which screenshot opens first.
+  // soon = label for a game that isn't out yet; its icon, numbers and buttons appear by themselves once it passes 100 visits.
+  look: {
+    '75987095614345': { text: 'Start with one heart. Save the whole street.', color: '#ff6a2b', fx: 'embers' },
+    '99106007678581': { text: 'One punch, then a million more.', color: '#ff3d4d', fx: 'bricks' },
+    '72300722158705': { text: 'Lay the roads, raise the houses and grow a town.', color: '#38a5ff', fx: 'snow', shot: 1 },
+    '138535732594208': { text: 'Our next game is on the way.', color: '#ff5c9d', fx: 'petals', soon: 'Coming soon' }
+  },
   idType: 'place',             // 'place' (the ID from the game link) or 'universe'
   apiDomain: 'roproxy.com',    // fallback CORS proxy, used only when this site's own /rbx proxy (functions/rbx) fails
   refreshMs: 30000,
 
   // DevEx calculator (devex.html): revenue split per game ID, in percent.
   // Games not on Roblox yet use any other key and get their name from `names`.
-  payouts: { '75987095614345': { lotos: 5, lolcix: 45, partner: 50 }, '99106007678581': { lotos: 30, lolcix: 70 }, '72300722158705': { lotos: 30, lolcix: 70 } },
+  payouts: { '75987095614345': { lotos: 5, lolcix: 45, partner: 50 }, '99106007678581': { lotos: 30, lolcix: 70 }, '72300722158705': { lotos: 30, lolcix: 70 }, '138535732594208': { lotos: 30, lolcix: 70 } },
   robuxUsd: 0.004,             // USD paid per Robux
   usdPln: 3.9,                 // used only if the live NBP exchange rate can't be fetched
 
@@ -79,10 +87,11 @@ async function fetchGames(){
   // match by universe ID, not by position: Roblox doesn't promise to keep the requested order
   return ids.map((u,i) => {
     const g = info.data.find(x=>String(x.id)===u.universeId);
+    const soon = !!CONFIG.look?.[CONFIG.games[i]]?.soon && !(g?.visits >= 100);
     return g && {
-      ...g, inputId: CONFIG.games[i], name: CONFIG.names?.[CONFIG.games[i]] || g.name,
+      ...g, soon, inputId: CONFIG.games[i], name: CONFIG.names?.[CONFIG.games[i]] || g.name,
       playing: lives[i] ?? g.playing,
-      icon: (icons.data.find(x=>x.targetId===g.id)||{}).imageUrl
+      icon: soon ? undefined : (icons.data.find(x=>x.targetId===g.id)||{}).imageUrl
     };
   }).filter(Boolean);
 }
