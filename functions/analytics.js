@@ -4,7 +4,7 @@
    Other games: list their universe ID in UNIVERSES below. If their API key is not ROBLOX_API_KEY,
    add it as the secret ROBLOX_API_KEY_<universeId> (e.g. ROBLOX_API_KEY_10770839978).
    Redeploy after adding or changing them. */
-const UNIVERSES = ['10770839978', '10776211713'];   // games besides UNIVERSE_ID: Destroy a Brick!, Build a City!
+const UNIVERSES = ['10770839978', '10776211713', '10725719830'];   // games besides UNIVERSE_ID: Destroy a Brick!, Build a City!, the upcoming game
 const DAY = 864e5;
 const BASE = 'https://apis.roblox.com/analytics-query-api';
 const METRICS = ['DailyActiveUsers','MonthlyActiveUsers','AveragePlayTimeMinutesPerDAU','TotalPlayTimeHours',
